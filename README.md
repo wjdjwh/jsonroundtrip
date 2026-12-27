@@ -1,5 +1,9 @@
 # JsonRoundtrip
 
+[**Live demo · 在线试用 →**](https://wjdjwh.github.io/jsonroundtrip/) · [CLI](#command-line) · [中文说明](#中文使用说明)
+
+Start with the sample order. The page loads from GitHub Pages and processes JSON in your browser. Use the offline copy for private data.
+
 **Find duplicate keys and numbers that change when JavaScript reads and writes JSON.** Check an API response, config file or test fixture and jump to the original line and column.
 
 | Input | After `JSON.stringify(JSON.parse(text))` | What happened |
