@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <!--
+MIT License
+
+Copyright (c) 2026 JsonRoundtrip contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>JsonRoundtrip · JSON 往返检查</title>
+  <style>*{box-sizing:border-box}
+:root{--ink:#252236;--soft:#68647d;--line:#e2e0eb;--violet:#5235ad;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;color-scheme:light}
+body{margin:0;font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f6f6fa}
+[hidden]{display:none!important}
+.wrap{width:min(1160px,93%);margin:auto}
+h1,h2,p,pre{margin:0}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.intro,.flow,.row,.check,footer{display:flex;align-items:center;gap:12px}
+.bar{height:68px}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.8px;gap:10px}
+.local{margin-left:auto;color:#2d7261;font-size:13px}
+.local:before{content:"";display:inline-block;width:7px;height:7px;border-radius:100%;margin:0 7px 2px 0;background:#51a387}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0}
+button,select{border:1px solid #d8d5e5;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;padding:6px 11px;font-weight:600}
+select{padding:6px 8px}
+button:hover,select:hover{border-color:#a29ac6;color:var(--violet)}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #8e75e8;outline-offset:2px}
+.plain{border:0;background:transparent;padding:3px;color:var(--violet)}
+.primary{background:var(--violet);border-color:var(--violet);color:#fff;padding:8px 16px}
+.primary:hover{background:#402591;color:white}
+.intro{justify-content:space-between;margin:29px 0 20px;flex-wrap:wrap}
+h1{font-size:clamp(27px,3.5vw,34px);line-height:1.35;letter-spacing:-.7px}
+.intro p{margin-top:5px;color:var(--soft)}
+.flow{font-size:14px;color:var(--violet)}
+code{font:13px var(--mono);padding:6px 10px;background:#eae7f8;border-radius:6px}
+.workspace{display:grid;grid-template-columns:minmax(370px,.85fr) minmax(500px,1.15fr);gap:20px;align-items:start}
+section,details{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 6px #181b3604;min-width:0;overflow:hidden}
+.controls{padding:14px 18px;flex-wrap:wrap;min-height:68px}
+h2,label[for=source]{font-size:17px;font-weight:700}
+#sample,.check{margin-left:auto}
+.editor{position:relative;display:flex;background:#242338;color:#f4f1ff}
+.strip{position:relative;overflow:hidden;width:52px;flex:none;color:#928da9;background:#201f32}
+#lines{position:absolute;top:0;right:12px;text-align:right;font:12px/26px var(--mono);padding-top:16px}
+textarea{display:block;resize:vertical;width:100%;min-height:180px;height:360px;border:0;background:transparent;color:#f4f3ff;white-space:pre;overflow:auto;padding:16px;font:14px/26px var(--mono);tab-size:2;caret-color:#ffc894;scrollbar-color:#787293 #29273e}
+textarea::placeholder{color:#b7b4cb}
+textarea::selection{background:#9874cf;color:white}
+textarea:focus-visible{outline-offset:-3px}
+.foot{padding:15px 17px 6px;flex-wrap:wrap;gap:12px}
+#size{margin-right:auto;font:13px var(--mono);color:var(--soft)}
+#notice,.privacy{font-size:12px;color:var(--soft);padding:7px 18px 14px}
+#notice.warn{color:#9a3723}
+.check{font-size:13px;color:var(--soft);gap:4px;cursor:pointer}
+input{accent-color:var(--violet)}
+#save{color:var(--violet)}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 18px}
+#tiles button{text-align:left;padding:9px 12px;background:#faf9fc;border-color:var(--line);font-weight:500;font-size:13px;color:var(--soft)}
+#tiles button[aria-pressed=true]{box-shadow:0 0 0 2px #ac98ed inset}
+#tiles b{display:block;font:bold 25px/1.2 var(--mono);color:var(--ink);margin-bottom:2px}
+#tiles .risk b{color:#b3412c}
+#tiles .review b{color:#7d5209}
+.tools{justify-content:space-between;padding:14px 18px 10px;flex-wrap:wrap}
+#filter{border-color:transparent;padding-left:0;color:var(--violet)}
+#summary{font-size:12px;color:var(--soft)}
+.entry{border-top:1px solid #eeedf3;display:grid;grid-template-columns:120px 1fr auto;gap:9px;align-items:center;padding:11px 18px;font-size:13px}
+.tag{border-radius:5px;padding:2px 7px;color:#54506b;background:#efeff5;justify-self:start;font-size:12px;font-weight:600}
+.duplicate,.changed{background:#fff0e9;color:#a33d26}
+.wide,.sign{background:#fff5d9;color:#825610}
+.format{background:#f0ecff;color:#6045ac}
+.body{min-width:0;overflow-wrap:anywhere;color:var(--soft)}
+.body bdi{font:13px/1.6 var(--mono);white-space:pre-wrap;color:var(--ink)}
+.body bdi:last-child:not(:first-child){color:#5532a7}
+.body span{margin:0 6px;color:#88829f}
+.body small{display:block;color:var(--soft)}
+.locate{color:var(--violet);border:0;background:#f6f4fb;font:12px var(--mono);padding:5px 7px}
+.locate:hover{background:#ede9fa}
+.body .locate{margin-left:6px}
+#empty,.noRows{padding:40px 20px;color:var(--soft);text-align:center}
+#empty.warn{color:#a33d26;background:#fff3ed}
+#pages{justify-content:flex-end;padding:10px 18px}
+.privacy{border-top:1px solid var(--line);padding-top:11px}
+details{margin:20px 0 14px;font-size:13px;color:var(--soft)}
+summary{cursor:pointer;padding:14px 18px;color:var(--ink);font-weight:600}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;padding:0 18px 18px}
+.guide b{display:block;color:var(--violet)}
+footer{justify-content:space-between;color:var(--soft);font-size:12px;padding:8px 0 24px}
+@media(max-width:960px){
+  .workspace{grid-template-columns:1fr}
+  textarea{height:275px}
+  .intro{margin:21px 0 15px}
+  .controls{min-height:56px;padding:12px 15px}
+}
+@media(max-width:620px){
+  .brand{font-size:18px;gap:6px}.brand svg{width:29px}
+  .bar{gap:6px;height:57px}.local,.plain{font-size:12px}
+  .flow,.bar .plain{display:none}
+  .intro p{font-size:13px}
+  .workspace{gap:12px}
+  textarea{height:245px;padding-inline:9px;font-size:13px}
+  .strip{width:42px}
+  .foot,.controls,.tools{gap:6px;padding-inline:12px}
+  .primary,#save{padding-inline:8px}
+  #size{font-size:11px}
+  h2,label[for=source]{font-size:15px}
+  #tiles{margin-inline:12px;gap:5px}
+  #tiles button{padding:7px 5px;font-size:11px;text-align:center}
+  #tiles b{font-size:20px}
+  .entry{grid-template-columns:1fr auto;gap:4px;padding:10px 12px}
+  .body{grid-area:2/1/3/3}
+  .guide{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#533bb4"/>
+        <path d="M14 8c-7 0 0 10-7 10 7 0 0 10 7 10m8-20c7 0 0 10 7 10-7 0 0 10-7 10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="3.3" fill="#ffb689"/>
+      </svg>JsonRoundtrip
+    </div>
+    <span class="local">仅在本机处理</span>
+    <button id="explain" class="plain">判读说明</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>JSON 往返检查</h1><p>找出重复键、数字改写和负零丢失，点击结果定位原文。</p></div>
+      <div class="flow"><code>JSON.parse</code><span>→</span><code>JSON.stringify</code></div>
+    </div>
+    <noscript>请启用 JavaScript 后重新打开本页。</noscript>
+    <div class="workspace">
+      <section class="input">
+        <div class="row controls">
+          <label for="source">输入 JSON</label>
+          <select id="sample" aria-label="虚构示例" autocomplete="off">
+            <option value="" disabled>载入示例</option>
+            <option value="mixed">示例 · 订单回执</option>
+            <option value="wide">示例 · 大整数边界</option>
+            <option value="nested">示例 · 嵌套与覆盖</option>
+          </select>
+        </div>
+        <div class="editor">
+          <div class="strip" aria-hidden="true"><pre id="lines"></pre></div>
+          <textarea wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" id="source" placeholder="粘贴 JSON，或选择本地文件"></textarea>
+        </div>
+        <div class="row foot">
+          <span id="size"></span><button id="clear" class="plain">清空</button>
+          <button id="open" class="plain">选择文件</button>
+          <input id="file" type="file" accept=".json,.txt,application/json" hidden>
+          <button id="run" class="primary">检查 JSON</button>
+        </div>
+        <p id="notice" role="status"></p>
+      </section>
+      <section class="output">
+        <div class="row controls">
+          <h2>检查结果</h2>
+          <label class="check"><input type="checkbox" id="reveal" autocomplete="off">显示键与数字</label>
+          <button id="save" disabled>导出位置报告</button>
+        </div>
+        <div id="empty" role="status">输入一份 JSON 后开始检查。</div>
+        <div id="result" hidden>
+          <div id="tiles"></div>
+          <div class="row tools">
+            <select id="filter" aria-label="结果筛选"></select>
+            <span id="summary" aria-live="polite"></span>
+          </div>
+          <div id="list"></div>
+          <div class="row" id="pages" hidden>
+            <button id="prev">上一页</button><button id="next">下一页</button>
+          </div>
+        </div>
+        <p class="privacy">报告只含统计、位置和类别，覆盖全部提示。页面显示开关不会改变导出内容。</p>
+      </section>
+    </div>
+    <details id="help">
+      <summary>如何理解数字变化和重复键？</summary>
+      <div class="guide">
+        <p><b>重复键</b>同一对象内的键按转义还原后的字符串比较，区分大小写。每次重复记一处，指向被它覆盖的上一个键。最终留下最后一次出现的值。已被覆盖的子树不计入数字改变。</p>
+        <p><b>数值改变</b>按原十进制数学值和实际写回的数字比较，包括整数、小数、下溢为零以及溢出为 null。负零写成 0 单独统计。仅小数末尾零或指数写法不同，不算数值改变。</p>
+        <p><b>超界但写回值相同</b>绝对值超过 9,007,199,254,740,991 的整数可能仍被精确表示，也可能内部已舍入但写回的十进制值碰巧相同。这两种都不能保证后续整数运算安全。普通小数的往返相同也不代表二进制能精确表示。</p>
+        <p><b>范围和位置</b>行列从 1 开始，列按 UTF-16 码元计，CRLF 算一次换行。只检查一份严格 JSON，不比较空白、字符串转义风格或属性次序。拒绝 BOM、注释与尾逗号。文件限 UTF-8、1 MiB，文本限 1,048,576 码元、60,000 个值、96 层容器，单个数字最多 2,048 个字符。</p>
+      </div>
+    </details>
+    <footer>JsonRoundtrip · 0.1.0 <span>离线单文件　/　MIT</span></footer>
+  </main>
+  <script>'use strict';
+
+const JsonRoundtrip = (() => {
+  const limits = { bytes: 1048576, units: 1048576, depth: 96, nodes: 60000, number: 2048 };
+  const errors = {
+    input: '请输入 JSON 文本。', size: '单份文件限 1 MiB，文本限 1,048,576 个 UTF-16 码元。',
+    encoding: '文件必须使用有效的 UTF-8 编码。', bom: '开头含 BOM，原样传给 JSON.parse 会失败。',
+    empty: '请输入一个 JSON 值。', value: '此处需要一个 JSON 值。', extra: '根值结束后仍有其他内容。',
+    key: '对象键须用双引号包围。', colon: '对象键后需要冒号。', comma: '此处需要逗号或对应的结束括号。',
+    control: '字符串中不能直接包含控制字符。', escape: '字符串转义不合法。', string: '字符串缺少结束双引号。',
+    number: '数字格式有误，请检查前导零、小数点或指数。', numberSize: '单个数字最多 2,048 个字符。',
+    depth: '容器嵌套最多 96 层。', nodes: '最多检查 60,000 个 JSON 值，含数组与对象。'
+  };
+  const types = {
+    duplicate: '重复键', integer: '整数改变', decimal: '小数改变', overflow: '溢出为 null',
+    underflow: '下溢为零', negativeZero: '负零丢符号', wideExact: '超界 · 可精确表示',
+    wideRounded: '超界 · 内部舍入', format: '仅写法改变', same: '原样写回', discarded: '所在值被覆盖'
+  };
+  const bucket = {
+    duplicate:'duplicate', integer:'changed', decimal:'changed', overflow:'changed', underflow:'changed',
+    negativeZero:'sign', wideExact:'wide', wideRounded:'wide', format:'format', same:'same', discarded:'discarded'
+  };
+  function reject(code, at) {
+    throw Object.assign(new Error(errors[code]), { code, at });
+  }
+  function decode(bytes) {
+    if (bytes.byteLength > limits.bytes) reject('size');
+    try { return new TextDecoder('utf-8', { fatal:true, ignoreBOM:true }).decode(bytes); }
+    catch { reject('encoding'); }
+  }
+
+  // Exact nonzero decimal = sign × digits × 10^power. Never expand an input exponent.
+  function decimal(text) {
+    const negative = text[0] === '-';
+    const [coefficient, exponent = '0'] = text.slice(negative ? 1 : 0).split(/[Ee]/);
+    const [whole, fraction = ''] = coefficient.split('.');
+    const all = whole + fraction;
+    let start = 0, end = all.length;
+    while (start < end && all[start] === '0') start++;
+    if (start === end) return { negative, digits:'0', power:0n };
+    while (all[end - 1] === '0') end--;
+    const power = BigInt(exponent) + BigInt(all.length - end - fraction.length);
+    return { negative, digits:all.slice(start, end), power };
+  }
+
+  function classify(token) {
+    const number = JSON.parse(token);
+    const after = JSON.stringify(number);
+    if (!Number.isFinite(number)) return { kind:'overflow', after };
+    const before = decimal(token);
+    if (number === 0 && before.digits !== '0') return { kind:'underflow', after };
+    if (Object.is(number,-0)) return { kind:'negativeZero', after };
+    const written = decimal(after);
+    if (before.digits !== written.digits || before.power !== written.power || before.negative !== written.negative) {
+      return { kind:before.power >= 0n ? 'integer' : 'decimal', after };
+    }
+    if (Number.isInteger(number) && !Number.isSafeInteger(number)) {
+      // Only reached for an unchanged, finite integer, at most 309 decimal digits.
+      const exact = BigInt(number < 0 ? -number : number) === BigInt(before.digits) * 10n ** before.power;
+      return { kind:exact ? 'wideExact' : 'wideRounded', after };
+    }
+    return { kind:token === after ? 'same' : 'format', after };
+  }
+
+  // Recursive descent retains the tokens that ordinary object construction discards.
+  function scan(text) {
+    if (typeof text !== 'string') reject('input');
+    if (text.length > limits.units) reject('size');
+    const rows = [];
+    const totals = { values:0, objects:0, numbers:0 };
+    let i = 0, line = 1, lineStart = 0;
+    const spot = () => ({ line, col:i - lineStart + 1, offset:i });
+    const fail = code => reject(code, spot());
+    if (text[0] === '\ufeff') fail('bom');
+    function spaces() {
+      while (i < text.length) {
+        const c = text[i];
+        if (c === ' ' || c === '\t') { i++; continue; }
+        if (c !== '\n' && c !== '\r') break;
+        i += c === '\r' && text[i+1] === '\n' ? 2 : 1;
+        line++;
+        lineStart = i;
+      }
+    }
+    function string() {
+      i++;
+      while (i < text.length) {
+        if (text[i] === '"') { i++; return; }
+        if (text.charCodeAt(i) < 32) fail('control');
+        if (text[i++] !== '\\') continue;
+        if (text[i] === 'u') {
+          i++;
+          for (let j = 0; j < 4; j++, i++) {
+            if (i === text.length || !/[0-9a-fA-F]/.test(text[i])) fail('escape');
+          }
+        } else {
+          if (i === text.length || !'"\\/bfnrt'.includes(text[i])) fail('escape');
+          i++;
+        }
+      }
+      fail('string');
+    }
+    const digit = () => text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57;
+    function digits() {
+      if (!digit()) fail('number');
+      while (digit()) i++;
+    }
+    function numeric() {
+      const at = spot();
+      if (text[i] === '-') i++;
+      if (text[i] === '0') {
+        i++;
+        if (digit()) fail('number');
+      } else digits();
+      if (text[i] === '.') { i++; digits(); }
+      if (text[i] === 'e' || text[i] === 'E') {
+        i++;
+        if (text[i] === '-' || text[i] === '+') i++;
+        digits();
+      }
+      if (i - at.offset > limits.number) reject('numberSize', at);
+      totals.numbers++;
+      rows.push({ at, end:i, ...classify(text.slice(at.offset,i)) });
+    }
+    function container(depth, object) {
+      if (depth > limits.depth) fail('depth');
+      if (object) totals.objects++;
+      const members = object ? new Map() : null;
+      const close = object ? '}' : ']';
+      i++;
+      spaces();
+      if (text[i] === close) { i++; return; }
+      for (;;) {
+        let field;
+        if (object) {
+          if (text[i] !== '"') fail('key');
+          const at = spot();
+          string();
+          const name = JSON.parse(text.slice(at.offset,i));
+          const previous = members.get(name);
+          if (previous) {
+            // Ignore numeric rewrites in values absent from the final object.
+            // Nested duplicate events are still useful locations in the source.
+            for (let n = previous.start; n < previous.stop; n++) {
+              if (rows[n].kind === 'duplicate') continue;
+              rows[n].kind = 'discarded';
+              rows[n].after = null;
+            }
+            rows.push({ kind:'duplicate', at, end:i, previous:previous.at, previousEnd:previous.end });
+          }
+          field = { at, end:i, start:rows.length };
+          members.set(name, field);
+          spaces();
+          if (text[i] !== ':') fail('colon');
+          i++;
+          spaces();
+        }
+        value(depth);
+        if (field) field.stop = rows.length;
+        spaces();
+        if (text[i] === close) { i++; return; }
+        if (text[i] !== ',') fail('comma');
+        i++;
+        spaces();
+      }
+    }
+    function value(depth) {
+      if (++totals.values > limits.nodes) fail('nodes');
+      const c = text[i];
+      if (c === '{' || c === '[') return container(depth+1,c === '{');
+      if (c === '"') return string();
+      if (c === '-' || digit()) return numeric();
+      if (text.startsWith('true',i) || text.startsWith('null',i)) { i+=4; return; }
+      if (text.startsWith('false',i)) { i+=5; return; }
+      fail('value');
+    }
+    spaces();
+    if (i === text.length) fail('empty');
+    value(0);
+    spaces();
+    if (i !== text.length) fail('extra');
+    const counts = { duplicate:0, changed:0, sign:0, wide:0, format:0, same:0, discarded:0 };
+    for (const row of rows) counts[bucket[row.kind]]++;
+    const loss = counts.duplicate + counts.changed + counts.sign;
+    return { totals, counts, loss, rows };
+  }
+
+  // Positive allowlist. Do not place input, keys, paths or numeric rewrites in a report.
+  const location = at => ({ line:at.line, col:at.col });
+  function report({totals,counts,loss,rows}) {
+    const findings = rows.filter(r=>r.kind !== 'same').map(r=>{
+      const issue = { kind:r.kind, at:location(r.at) };
+      if (r.previous) issue.previous = location(r.previous);
+      return issue;
+    });
+    return { totals, counts, loss, findings };
+  }
+  return { scan, report, decode, limits, errors, types, bucket };
+})();
+
+if (typeof module !== 'undefined') module.exports = JsonRoundtrip;
+
+const $ = id => document.getElementById(id);
+const source = $('source');
+const core = JsonRoundtrip;
+const examples = {
+  mixed: [
+    '{',
+    '  "workspace": {',
+    '    "role": "reader",',
+    '    "\\u0072ole": "editor"',
+    '  },',
+    '  "order": 9007199254740993,',
+    '  "ratio": 0.1234567890123456789,',
+    '  "limit": 1e400,',
+    '  "offset": -0,',
+    '  "counter": 9007199254740994,',
+    '  "price": 14.00',
+    '}'
+  ].join('\n'),
+  wide: '[\n  9007199254740991,\n  9007199254740992,\n  9007199254740993,\n  9007199254740994,\n  1000000000000000100,\n  1000000000000000128,\n  1e23\n]',
+  nested: '{\n  "box": { "n": 1e400 },\n  "box": [\n    { "a": 2, "\\u0061": 3 },\n    { "a": 4 }\n  ],\n  "tiny": 1e-400,\n  "text": "9007199254740993"\n}'
+};
+const filters = {
+  focus:'全部提示', all:'所有数字与重复键', duplicate:'重复键', changed:'数值改变',
+  sign:'负零丢符号', wide:'超界但值相同', format:'仅写法改变', same:'原样写回', discarded:'被覆盖的数字'
+};
+const descriptions = {
+  duplicate:'同一对象中后值覆盖前值', integer:'写回的整数值不同', decimal:'写回的十进制值不同',
+  overflow:'超出有限数范围，写回 null', underflow:'非零值写回为零', negativeZero:'零的负号未保留',
+  wideExact:'超出安全整数范围，写回值相同', wideRounded:'内部舍入，写回十进制值相同',
+  format:'数学值相同，写法改变', same:'数字按原样写回', discarded:'这个数字所在的值已被覆盖'
+};
+const pageSize = 16;
+let result = null, selected = [], page = 0, example = '', job = 0, lineCount = 1;
+function el(tag,text,cls='') {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  e.className = cls;
+  return e;
+}
+function notice(text,warning=false) {
+  $('notice').className = warning ? 'warn' : '';
+  $('notice').textContent = text;
+}
+function gutter() {
+  const height = 26;
+  const start = Math.floor(source.scrollTop / height);
+  const end = Math.min(lineCount,start + Math.ceil(source.clientHeight / height) + 2);
+  const values = [];
+  for (let n=start; n<end; n++) values.push(n+1);
+  $('lines').textContent = values.join('\n');
+  $('lines').style.top = -(source.scrollTop % height)+'px';
+}
+function measure() {
+  const text = source.value;
+  lineCount = 1;
+  if (text.length <= core.limits.units) {
+    for (let i=0; i<text.length; i++) if (text[i]==='\n') lineCount++;
+    $('size').textContent = lineCount+' 行 · '+text.length+' 码元';
+  } else $('size').textContent = '超出长度限制';
+  gutter();
+}
+function busy(value) {
+  source.disabled = $('open').disabled = $('run').disabled = $('sample').disabled = value;
+}
+function resetResults(message='点击“检查 JSON”查看结果。',warn=false) {
+  result = null;
+  selected = [];
+  $('list').replaceChildren();
+  $('tiles').replaceChildren();
+  $('filter').replaceChildren();
+  $('summary').textContent = '';
+  $('empty').textContent = message;
+  $('empty').className = warn ? 'warn' : '';
+  $('result').hidden = true;
+  $('empty').hidden = false;
+  $('save').disabled = $('reveal').disabled = true;
+  $('reveal').checked = false;
+}
+function load(text, name='') {
+  job++;
+  busy(false);
+  resetResults();
+  example = name;
+  $('sample').value = name;
+  source.value = text;
+  source.scrollTop = source.scrollLeft = 0;
+  measure();
+  notice('粘贴一份 JSON 或选择 UTF-8 文件。文件最多 1 MiB。');
+  if (text) run();
+  else source.focus();
+}
+function locate(at,end) {
+  source.focus({preventScroll:true});
+  source.setSelectionRange(at.offset,end);
+  source.scrollTop = Math.max(0,(at.line-1)*26 - source.clientHeight/2 + 24);
+  if (source.scrollWidth > source.clientWidth) {
+    // Estimate the start of the selected token using tab stops and the local font.
+    const current = source.value.slice(at.offset-at.col+1,at.offset);
+    const style = getComputedStyle(source);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = style.fontSize+' '+style.fontFamily;
+    const width = ctx.measureText(current.replaceAll('\t','  ')).width;
+    source.scrollLeft = Math.max(0,width-source.clientWidth/4);
+  }
+  source.scrollIntoView({block:'nearest'});
+  notice('已定位到第 '+at.line+' 行第 '+at.col+' 列。列按 UTF-16 码元计。');
+}
+function jump(at,end) {
+  const node=el('button',at.line+':'+at.col,'locate');
+  node.title='定位第 '+at.line+' 行第 '+at.col+' 列';
+  node.onclick=()=>locate(at,end);
+  return node;
+}
+function preview(text) {
+  const short = text.length>110 ? text.slice(0,55)+'…'+text.slice(-40) : text;
+  return short.replace(/[\p{Bidi_Control}\u2028\u2029]/gu,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+}
+function render() {
+  if (!result) return;
+  const list = $('list'), raw = source.value;
+  const start = page*pageSize, end = Math.min(start+pageSize, selected.length);
+  const reveal = $('reveal').checked;
+  list.replaceChildren();
+  for (const row of selected.slice(start,end)) {
+    const node = el('div',undefined,'entry');
+    const body = el('div',undefined,'body');
+    if (reveal) {
+      const original = preview(raw.slice(row.at.offset,row.end));
+      if (row.previous) {
+        body.append(el('bdi',preview(raw.slice(row.previous.offset,row.previousEnd))),el('span','→'),el('bdi',original));
+      } else {
+        body.append(el('bdi',original));
+        if (row.kind==='discarded') body.append(el('span','已被覆盖'));
+        else if (row.after!==raw.slice(row.at.offset,row.end)) body.append(el('span','→'),el('bdi',row.after));
+        if (row.kind==='wideRounded') {
+          body.append(el('small','内部整数 '+preview(BigInt(JSON.parse(row.after)).toString())));
+        }
+      }
+    } else body.textContent = descriptions[row.kind];
+    if (row.previous) body.append(jump(row.previous,row.previousEnd));
+    node.append(el('span',core.types[row.kind],'tag '+core.bucket[row.kind]),body,jump(row.at,row.end));
+    list.append(node);
+  }
+  if (!selected.length) list.append(el('p',result.rows.length?'本项没有记录。':'没有数字或重复键。','noRows'));
+  $('summary').textContent = selected.length ? (start+1)+'–'+end+' / '+selected.length+' 条' : '0 条';
+  $('pages').hidden = selected.length<=pageSize;
+  $('prev').disabled = !page;
+  $('next').disabled = end>=selected.length;
+}
+function filter(kind) {
+  if (!result) return;
+  page = 0;
+  $('filter').value = kind;
+  selected = result.rows.filter(r=>kind==='all' || (kind==='focus' ? r.kind!=='same' : core.bucket[r.kind]===kind));
+  for (const tile of $('tiles').children) tile.setAttribute('aria-pressed',String(tile.value===kind));
+  render();
+}
+function run() {
+  resetResults();
+  try { result=core.scan(source.value); }
+  catch (err) {
+    const error = core.errors[err.code] || '无法检查此文本。';
+    const at = err.at;
+    resetResults((at?'第 '+at.line+' 行第 '+at.col+' 列 · ':'') + error,true);
+    if (at) locate(at,Math.min(at.offset+1,source.value.length));
+    notice(error,true);
+    return;
+  }
+  $('result').hidden=false;
+  $('empty').hidden=true;
+  $('save').disabled=$('reveal').disabled=false;
+  $('reveal').checked=!!example;
+  for (const [id,label,cls] of [['duplicate','重复键','risk'],['changed','数值改变','risk'],
+    ['sign','负零丢失','review'],['wide','超界未变','review']]) {
+    const button = el('button',undefined,result.counts[id] ? cls : '');
+    button.value = id;
+    button.append(el('b',result.counts[id]),label);
+    button.onclick = ()=>filter($('filter').value===id?'focus':id);
+    $('tiles').append(button);
+  }
+  const focus = result.rows.length - result.counts.same;
+  for (const [id,name] of Object.entries(filters)) {
+    const count = id==='all' ? result.rows.length : id==='focus' ? focus : result.counts[id];
+    $('filter').append(new Option(name+' · '+count,id));
+  }
+  filter(focus?'focus':'all');
+  notice((example?'虚构示例　·　':'')+'共 '+result.totals.numbers+' 个数字，'+result.totals.objects+' 个对象。位置按钮显示行号和列号。');
+}
+async function openFile(file) {
+  if (!file) return;
+  const current=++job;
+  busy(true);
+  resetResults('正在读取…');
+  try {
+    if (file.size>core.limits.bytes) throw Error(core.errors.size);
+    const bytes = await file.arrayBuffer();
+    if (current!==job) return;
+    if (bytes.byteLength!==file.size) throw Error();
+    const text = core.decode(bytes);
+    load(text);
+    if (!text) run();
+  } catch (err) {
+    if (current!==job) return;
+    const message = file.size>core.limits.bytes ? core.errors.size : core.errors[err.code] || '无法读取文件。';
+    busy(false);
+    resetResults(message,true);
+    notice('未载入新文件，输入框仍保留上次内容。',true);
+  }
+}
+source.oninput = ()=>{
+  example = $('sample').value = '';
+  resetResults();
+  measure();
+  notice('输入已更新，重新检查后再导出。');
+};
+source.onpaste = e=>{
+  if (!e.clipboardData) return;
+  const text = e.clipboardData.getData('text/plain');
+  if (text.length>core.limits.units) {
+    e.preventDefault();
+    resetResults(core.errors.size,true);
+    notice('粘贴内容过长，已保留原输入。',true);
+  } else if (example) {
+    e.preventDefault();
+    load(text);
+  }
+};
+source.onscroll=gutter;
+$('clear').onclick=()=>load('');
+$('open').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  openFile(file);
+};
+$('sample').onchange=()=>{
+  if (!example && source.value && !confirm('载入示例将替换现有内容，继续吗？')) {
+    $('sample').value='';
+    return;
+  }
+  const name=$('sample').value;
+  load(examples[name],name);
+};
+$('run').onclick=run;
+$('reveal').onchange=render;
+$('filter').onchange=()=>filter($('filter').value);
+for (const key of ['prev','next']) $(key).onclick=()=>{
+  if (!result || $(key).disabled) return;
+  page+=key==='prev' ? -1 : 1;
+  render();
+  $('tiles').scrollIntoView({block:'nearest'});
+};
+$('explain').onclick=()=>{ $('help').open=true; $('help').scrollIntoView({block:'nearest'}); };
+$('save').onclick=()=>{
+  if (!result) return;
+  const a=el('a');
+  const blob = new Blob([JSON.stringify(core.report(result),null,2)],{type:'application/json;charset=utf-8'});
+  a.href=URL.createObjectURL(blob);
+  a.download='JsonRoundtrip'+(example?'-example':'')+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+load(examples.mixed,'mixed');
+</script>
+</body>
+</html>

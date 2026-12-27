@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <!-- LICENSE -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>JsonRoundtrip · JSON 往返检查</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#533bb4"/>
+        <path d="M14 8c-7 0 0 10-7 10 7 0 0 10 7 10m8-20c7 0 0 10 7 10-7 0 0 10-7 10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="3.3" fill="#ffb689"/>
+      </svg>JsonRoundtrip
+    </div>
+    <span class="local">仅在本机处理</span>
+    <button id="explain" class="plain">判读说明</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>JSON 往返检查</h1><p>找出重复键、数字改写和负零丢失，点击结果定位原文。</p></div>
+      <div class="flow"><code>JSON.parse</code><span>→</span><code>JSON.stringify</code></div>
+    </div>
+    <noscript>请启用 JavaScript 后重新打开本页。</noscript>
+    <div class="workspace">
+      <section class="input">
+        <div class="row controls">
+          <label for="source">输入 JSON</label>
+          <select id="sample" aria-label="虚构示例" autocomplete="off">
+            <option value="" disabled>载入示例</option>
+            <option value="mixed">示例 · 订单回执</option>
+            <option value="wide">示例 · 大整数边界</option>
+            <option value="nested">示例 · 嵌套与覆盖</option>
+          </select>
+        </div>
+        <div class="editor">
+          <div class="strip" aria-hidden="true"><pre id="lines"></pre></div>
+          <textarea wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" id="source" placeholder="粘贴 JSON，或选择本地文件"></textarea>
+        </div>
+        <div class="row foot">
+          <span id="size"></span><button id="clear" class="plain">清空</button>
+          <button id="open" class="plain">选择文件</button>
+          <input id="file" type="file" accept=".json,.txt,application/json" hidden>
+          <button id="run" class="primary">检查 JSON</button>
+        </div>
+        <p id="notice" role="status"></p>
+      </section>
+      <section class="output">
+        <div class="row controls">
+          <h2>检查结果</h2>
+          <label class="check"><input type="checkbox" id="reveal" autocomplete="off">显示键与数字</label>
+          <button id="save" disabled>导出位置报告</button>
+        </div>
+        <div id="empty" role="status">输入一份 JSON 后开始检查。</div>
+        <div id="result" hidden>
+          <div id="tiles"></div>
+          <div class="row tools">
+            <select id="filter" aria-label="结果筛选"></select>
+            <span id="summary" aria-live="polite"></span>
+          </div>
+          <div id="list"></div>
+          <div class="row" id="pages" hidden>
+            <button id="prev">上一页</button><button id="next">下一页</button>
+          </div>
+        </div>
+        <p class="privacy">报告只含统计、位置和类别，覆盖全部提示。页面显示开关不会改变导出内容。</p>
+      </section>
+    </div>
+    <details id="help">
+      <summary>如何理解数字变化和重复键？</summary>
+      <div class="guide">
+        <p><b>重复键</b>同一对象内的键按转义还原后的字符串比较，区分大小写。每次重复记一处，指向被它覆盖的上一个键。最终留下最后一次出现的值。已被覆盖的子树不计入数字改变。</p>
+        <p><b>数值改变</b>按原十进制数学值和实际写回的数字比较，包括整数、小数、下溢为零以及溢出为 null。负零写成 0 单独统计。仅小数末尾零或指数写法不同，不算数值改变。</p>
+        <p><b>超界但写回值相同</b>绝对值超过 9,007,199,254,740,991 的整数可能仍被精确表示，也可能内部已舍入但写回的十进制值碰巧相同。这两种都不能保证后续整数运算安全。普通小数的往返相同也不代表二进制能精确表示。</p>
+        <p><b>范围和位置</b>行列从 1 开始，列按 UTF-16 码元计，CRLF 算一次换行。只检查一份严格 JSON，不比较空白、字符串转义风格或属性次序。拒绝 BOM、注释与尾逗号。文件限 UTF-8、1 MiB，文本限 1,048,576 码元、60,000 个值、96 层容器，单个数字最多 2,048 个字符。</p>
+      </div>
+    </details>
+    <footer>JsonRoundtrip · 0.1.0 <span>离线单文件　/　MIT</span></footer>
+  </main>
+  <script>/* SCRIPT */</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+*.json
+!example/order.json
+*.log
+*.txt
+*.env
+.env.*
+Thumbs.db
+.DS_Store
